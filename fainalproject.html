@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Task Tracker</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+
+    .app {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      width: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #4f46e5;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: white;
+      cursor: pointer;
+    }
+
+    ul {
+      padding: 0;
+    }
+
+    li {
+      list-style: none;
+      background: #f3f4f6;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btns {
+      margin-top: 8px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .start { background: green; }
+    .stop { background: red; }
+    .delete { background: black; }
+
+    .timer {
+      font-size: 12px;
+      color: gray;
+      margin-top: 5px;
+    }
+
+    /* NEW SECTION */
+    .history {
+      margin-top: 25px;
+      padding-top: 10px;
+      border-top: 2px solid #ddd;
+    }
+
+    .history h3 {
+      color: #111;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      background: #eef2ff;
+      padding: 8px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+  <h2> Smart Task Tracker</h2>
+
+  <input id="taskInput" placeholder="Enter your task...">
+  <button onclick="addTask()">Add Task</button>
+
+  <ul id="list"></ul>
+
+  <!-- PREVIOUS WORK -->
+  <div class="history">
+    <h3>📜 Previous Work</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+
+let history = [];
+
+function addTask() {
+  let input = document.getElementById("taskInput");
+  if (input.value.trim() === "") return;
+
+  let li = document.createElement("li");
+
+  let top = document.createElement("div");
+  top.className = "top";
+
+  let title = document.createElement("span");
+  title.innerText = input.value;
+
+  let timer = document.createElement("div");
+  timer.className = "timer";
+  timer.innerText = "Not started";
+
+  let seconds = 0;
+  let minutes = 0;
+  let interval = null;
+  let startTime = null;
+
+  // START
+  let startBtn = document.createElement("button");
+  startBtn.innerText = "Start";
+  startBtn.className = "start";
+
+  // STOP
+  let stopBtn = document.createElement("button");
+  stopBtn.innerText = "Stop";
+  stopBtn.className = "stop";
+
+  // DELETE
+  let delBtn = document.createElement("button");
+  delBtn.innerText = "Delete";
+  delBtn.className = "delete";
+
+  let btns = document.createElement("div");
+  btns.className = "btns";
+
+  btns.append(startBtn, stopBtn, delBtn);
+
+  startBtn.onclick = function () {
+    if (interval) return;
+
+    startTime = new Date();
+
+    interval = setInterval(() => {
+      seconds++;
+      if (seconds === 60) {
+        minutes++;
+        seconds = 0;
+      }
+      timer.innerText = `Running: ${minutes}m ${seconds}s`;
+    }, 1000);
+
+    timer.innerText = "Started at: " + startTime.toLocaleTimeString();
+  };
+
+  stopBtn.onclick = function () {
+    clearInterval(interval);
+    interval = null;
+
+    let endTime = new Date();
+
+    let record = {
+      task: title.innerText,
+      start: startTime ? startTime.toLocaleTimeString() : "N/A",
+      end: endTime.toLocaleTimeString(),
+      time: `${minutes}m ${seconds}s`
+    };
+
+    history.push(record);
+    updateHistory();
+
+    timer.innerText =
+      `Start: ${record.start} | End: ${record.end} | Total: ${record.time}`;
+  };
+
+  delBtn.onclick = function () {
+    clearInterval(interval);
+    li.remove();
+  };
+
+  top.appendChild(title);
+
+  li.appendChild(top);
+  li.appendChild(timer);
+  li.appendChild(btns);
+
+  document.getElementById("list").appendChild(li);
+
+  input.value = "";
+}
+
+function updateHistory() {
+  let box = document.getElementById("historyList");
+  box.innerHTML = "";
+
+  history.forEach(h => {
+    let div = document.createElement("div");
+    div.className = "history-item";
+
+    div.innerText =
+      ` ${h.task} | Start: ${h.start} | End: ${h.end} | Time: ${h.time}`;
+
+    box.appendChild(div);
+  });
+}
+
+</script>
+
+</body>
+</html>
